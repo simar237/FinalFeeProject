@@ -1,0 +1,301 @@
+/* ================================================================
+   Login: full-screen split layout over one shared backdrop.
+   position: fixed + inset: 0 fills the browser window.
+   ================================================================ */
+.login {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  overflow-y: auto;
+  background: #09101c;
+  isolation: isolate;
+}
+
+/* Backdrop spans the WHOLE screen, so the radar sits behind both panels */
+.login__backdrop {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.login__layer { position: absolute; pointer-events: none; }
+
+.login__layer--grid {
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(148, 163, 184, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(148, 163, 184, 0.06) 1px, transparent 1px);
+  background-size: 56px 56px;
+  -webkit-mask-image: radial-gradient(ellipse at 60% 50%, #000 0%, transparent 75%);
+  mask-image: radial-gradient(ellipse at 60% 50%, #000 0%, transparent 75%);
+}
+
+.login__layer--rings {
+  width: 1120px;
+  height: 1120px;
+  left: calc(58% - 560px);
+  top: calc(50% - 560px);
+  border-radius: 50%;
+  background: repeating-radial-gradient(
+    circle at center,
+    transparent 0 89px,
+    rgba(96, 165, 250, 0.16) 89px 90px
+  );
+  -webkit-mask-image: radial-gradient(circle, #000 35%, transparent 72%);
+  mask-image: radial-gradient(circle, #000 35%, transparent 72%);
+}
+
+.login__layer--sweep {
+  width: 1120px;
+  height: 1120px;
+  left: calc(58% - 560px);
+  top: calc(50% - 560px);
+  border-radius: 50%;
+  background: conic-gradient(from 0deg, rgba(59, 130, 246, 0.28), transparent 22%);
+  -webkit-mask-image: radial-gradient(circle, #000 25%, transparent 70%);
+  mask-image: radial-gradient(circle, #000 25%, transparent 70%);
+  animation: login-sweep 28s linear infinite;
+}
+
+.login__layer--glow {
+  width: 700px;
+  height: 700px;
+  left: -260px;
+  bottom: -300px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(59, 130, 246, 0.22), transparent 65%);
+}
+
+@keyframes login-sweep { to { transform: rotate(360deg); } }
+
+/* ---------- Brand panel: transparent, sits over the backdrop ---------- */
+.login__showcase {
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 48px clamp(32px, 5vw, 80px);
+  color: #e6edf7;
+}
+
+.login__showcase-top,
+.login__showcase-body,
+.login__showcase-foot { position: relative; z-index: 1; }
+
+.login__showcase-top { display: flex; align-items: center; gap: 12px; }
+
+.login__mark {
+  width: 38px;
+  height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  border: 1px solid rgba(96, 165, 250, 0.45);
+  background: rgba(59, 130, 246, 0.12);
+  color: #93c5fd;
+  font-size: 1.15rem;
+}
+
+.login__wordmark { font-size: 1.05rem; font-weight: 600; letter-spacing: 0.01em; }
+
+.login__showcase-body { max-width: 560px; }
+
+.login__eyebrow {
+  margin: 0 0 16px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #7aa7e6;
+}
+
+.login__headline {
+  margin: 0 0 18px;
+  font-size: clamp(2.1rem, 3.4vw, 3.4rem);
+  line-height: 1.08;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  color: #f4f8ff;
+}
+
+.login__lead {
+  margin: 0 0 40px;
+  max-width: 460px;
+  font-size: 1.02rem;
+  line-height: 1.6;
+  color: #9fb0c8;
+}
+
+.login__capabilities {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid rgba(148, 163, 184, 0.16);
+}
+
+.login__capabilities li {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 16px 0;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+}
+
+.login__cap-icon { flex-shrink: 0; margin-top: 3px; font-size: 1.1rem; color: #7aa7e6; }
+.login__cap-title { margin: 0; font-size: 0.92rem; font-weight: 600; color: #e6edf7; }
+.login__cap-text { margin: 2px 0 0; font-size: 0.85rem; color: #8a9bb3; }
+
+.login__showcase-foot { margin: 0; font-size: 0.78rem; color: #6b7c94; }
+
+/* ---------- Form panel (follows light/dark theme) ---------- */
+/* ---------- Form panel: frosted glass over the radar ---------- */
+.login__panel {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 48px 32px;
+  background: rgba(9, 16, 28, 0.42);
+  -webkit-backdrop-filter: blur(28px) saturate(150%);
+  backdrop-filter: blur(28px) saturate(150%);
+  border-left: 1px solid rgba(148, 163, 184, 0.16);
+
+  /* The backdrop is always dark, so the form always uses light text */
+  --text-primary: #f1f5fb;
+  --text-secondary: #a8b6cc;
+  --text-tertiary: #7d8da6;
+  --border-glass: rgba(148, 163, 184, 0.22);
+  --surface-glass: rgba(255, 255, 255, 0.05);
+  --surface-glass-active: rgba(255, 255, 255, 0.08);
+}
+
+.login__form-wrap { width: 100%; max-width: 400px; }
+
+.login__mobile-brand { display: none; align-items: center; gap: 12px; margin-bottom: 32px; color: var(--text-primary); }
+
+.login__title {
+  margin: 0 0 8px;
+  font-size: 1.9rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+}
+
+.login__subtitle { margin: 0 0 32px; font-size: 0.95rem; color: var(--text-secondary); }
+
+.login__form { display: flex; flex-direction: column; gap: 20px; }
+
+.login__error {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: 8px;
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  background: var(--status-danger-muted);
+  color: var(--status-danger);
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+.login__error svg { flex-shrink: 0; font-size: 1rem; }
+
+.login__field { display: flex; flex-direction: column; gap: 8px; }
+
+.login__label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.login__input-wrap { position: relative; display: flex; align-items: center; }
+
+.login__input-icon {
+  position: absolute;
+  left: 14px;
+  font-size: 1rem;
+  color: var(--text-tertiary);
+  pointer-events: none;
+}
+
+.login__input-wrap input {
+  width: 100%;
+  height: 48px;
+  padding: 0 44px 0 42px;
+  border-radius: 8px;
+  border: 1px solid var(--border-glass);
+  background: var(--surface-glass);
+  color: var(--text-primary);
+  font-size: 0.95rem;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+}
+.login__input-wrap input::placeholder { color: var(--text-tertiary); }
+.login__input-wrap input:focus {
+  outline: none;
+  border-color: var(--accent-primary);
+  background: var(--surface-glass-active);
+  box-shadow: 0 0 0 3px var(--accent-primary-muted);
+}
+
+.login__toggle-visibility {
+  position: absolute;
+  right: 8px;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  color: var(--text-tertiary);
+  font-size: 1rem;
+  transition: color 0.15s ease;
+}
+.login__toggle-visibility:hover { color: var(--text-primary); }
+
+.login__row { display: flex; justify-content: flex-end; margin-top: -6px; }
+
+.login__forgot {
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--accent-primary);
+}
+.login__forgot:hover { text-decoration: underline; }
+
+.login__hint {
+  margin: 28px 0 0;
+  padding-top: 20px;
+  border-top: 1px solid var(--border-glass);
+  font-size: 0.8rem;
+  line-height: 1.55;
+  color: var(--text-tertiary);
+}
+
+/* ---------- Tablet and phone: single column ---------- */
+@media (max-width: 960px) {
+  .login { grid-template-columns: 1fr; }
+  .login__showcase { display: none; }
+  .login__panel { min-height: 100vh; padding: 32px 24px; }
+  .login__mobile-brand { display: flex; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .login__layer--sweep { animation: none; }
+}
+@media (max-width: 960px) {
+  .login__layer--rings,
+  .login__layer--sweep { left: calc(50% - 560px); }
+  .login__panel { border-left: none; background: rgba(9, 16, 28, 0.5); }
+}
